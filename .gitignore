@@ -7,6 +7,9 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/.playwright-mcp/
 
 # next.js
 /.next/
@@ -28,9 +31,19 @@ yarn-error.log*
 .env*.local
 .env
 
+# secrets (not committed under any name)
+keys.txt
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# velite
+/.velite/
+
+# supabase local
+/supabase/.temp
+/supabase/.branches

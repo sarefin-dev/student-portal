@@ -74,7 +74,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
           {course.currency} {course.price_amount.toLocaleString()}
         </p>
         <Link
-          href="/register"
+          href={`/checkout/${course.id}`}
           className="bg-primary text-primary-foreground rounded-sm px-4 py-2 text-sm font-medium"
         >
           Enroll

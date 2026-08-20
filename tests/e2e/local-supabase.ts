@@ -11,6 +11,11 @@ export const LOCAL_SUPABASE_SERVICE_ROLE_KEY =
 
 export const FIXTURE_PASSWORD = "fixture-password-123";
 
+// Fixed local-only value for the SMS webhook's shared-secret header
+// (FR-VER-9) -- set explicitly in playwright.config.ts's webServer.env so
+// the E2E spec doesn't depend on whatever happens to be in .env.local.
+export const LOCAL_SMS_WEBHOOK_SECRET = "e2e-local-sms-webhook-secret";
+
 export const FIXTURES = {
   admin: "admin@fixtures.local",
   instructor1: "instructor1@fixtures.local",

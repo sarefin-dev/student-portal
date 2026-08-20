@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createBunnyVideo, uploadBunnyVideo } from "@/lib/bunny";
+import { assertCanEditCourse } from "@/lib/course-authz";
 
 async function nextPosition(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -20,6 +21,7 @@ async function nextPosition(
 }
 
 export async function addModuleAction(courseId: string, formData: FormData) {
+  await assertCanEditCourse(courseId);
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Title is required");
 
@@ -32,6 +34,7 @@ export async function addModuleAction(courseId: string, formData: FormData) {
 }
 
 export async function addSubmoduleAction(courseId: string, moduleId: string, formData: FormData) {
+  await assertCanEditCourse(courseId);
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Title is required");
 
@@ -44,6 +47,7 @@ export async function addSubmoduleAction(courseId: string, moduleId: string, for
 }
 
 export async function addLessonAction(courseId: string, submoduleId: string, formData: FormData) {
+  await assertCanEditCourse(courseId);
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Title is required");
   const isPreview = formData.get("isPreview") === "on";
@@ -59,6 +63,7 @@ export async function addLessonAction(courseId: string, submoduleId: string, for
 }
 
 export async function addTextBlockAction(courseId: string, lessonId: string, formData: FormData) {
+  await assertCanEditCourse(courseId);
   const contentMarkdown = String(formData.get("contentMarkdown") ?? "").trim();
   if (!contentMarkdown) throw new Error("Content is required");
 
@@ -76,6 +81,11 @@ export async function addTextBlockAction(courseId: string, lessonId: string, for
 }
 
 export async function addVideoBlockAction(courseId: string, lessonId: string, formData: FormData) {
+  // Checked BEFORE touching Bunny -- addVideoBlockAction's own upload call
+  // is real and billable; an unauthorized caller must be rejected before
+  // that happens, not after (see src/lib/course-authz.ts).
+  await assertCanEditCourse(courseId);
+
   const file = formData.get("video");
   if (!(file instanceof File) || file.size === 0) throw new Error("Select a video file");
 

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCourseTreeForBuilder } from "@/db/queries/course-builder";
+import { assertCanEditCourse } from "@/lib/course-authz";
 import {
   addModuleAction,
   addSubmoduleAction,
@@ -10,6 +11,17 @@ import {
 
 export default async function CourseBuilderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+
+  // An instructor not assigned to this course (or anyone else with a role
+  // that clears the layout's role check) shouldn't see the builder UI --
+  // even though a published course's structure is separately public via
+  // /courses/[slug], the edit affordances themselves are not.
+  try {
+    await assertCanEditCourse(id);
+  } catch {
+    notFound();
+  }
+
   const course = await getCourseTreeForBuilder(id);
   if (!course) notFound();
 

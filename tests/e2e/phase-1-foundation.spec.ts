@@ -1,6 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { FIXTURE_PASSWORD, FIXTURES, LOCAL_SUPABASE_ANON_KEY, LOCAL_SUPABASE_URL } from "./local-supabase";
+import {
+  FIXTURE_PASSWORD,
+  FIXTURES,
+  LOCAL_SUPABASE_ANON_KEY,
+  LOCAL_SUPABASE_URL,
+} from "./local-supabase";
 
 // Phase 1 E2E gate (Implementation Plan §2.3/§5): register and log in as
 // each seeded role, confirm each lands on its correct dashboard stub, and
@@ -40,25 +45,33 @@ test.describe("role login lands on the correct dashboard stub", () => {
 });
 
 test.describe("route guard", () => {
-  test("unauthenticated visitor hitting a protected route is redirected to login", async ({ page }) => {
+  test("unauthenticated visitor hitting a protected route is redirected to login", async ({
+    page,
+  }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
   });
 
-  test("a logged-in student cannot reach /admin -- bounced to their own dashboard", async ({ page }) => {
+  test("a logged-in student cannot reach /admin -- bounced to their own dashboard", async ({
+    page,
+  }) => {
     await loginViaUI(page, FIXTURES.studentFresh, FIXTURE_PASSWORD);
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/dashboard$/);
   });
 
-  test("a logged-in instructor cannot reach /admin -- bounced to their own dashboard", async ({ page }) => {
+  test("a logged-in instructor cannot reach /admin -- bounced to their own dashboard", async ({
+    page,
+  }) => {
     await loginViaUI(page, FIXTURES.instructor1, FIXTURE_PASSWORD);
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/instructor$/);
   });
 });
 
-test("a new visitor can self-register and reaches the verify-email screen (FR-ACC-1)", async ({ page }) => {
+test("a new visitor can self-register and reaches the verify-email screen (FR-ACC-1)", async ({
+  page,
+}) => {
   const email = `e2e-register-${Date.now()}@fixtures.local`;
   await page.goto("/register");
   await page.getByRole("textbox", { name: "Full name" }).fill("E2E Test User");
@@ -102,7 +115,7 @@ test.describe("RLS enforcement at the database layer (not just the UI)", () => {
     expect(data?.length ?? 0).toBeGreaterThan(0);
   });
 
-  test("a banned student's RLS session reads zero non-preview lessons for that course", async () => {
+  test("a banned student's RLS session reads zero content blocks for a non-preview lesson", async () => {
     const supabase = createClient(LOCAL_SUPABASE_URL, LOCAL_SUPABASE_ANON_KEY);
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: FIXTURES.studentBanned,
@@ -110,15 +123,18 @@ test.describe("RLS enforcement at the database layer (not just the UI)", () => {
     });
     expect(signInError).toBeNull();
 
-    // is_enrolled_active() requires status = 'active'; a banned enrollment
-    // row becomes genuinely unreadable through the student's own RLS
-    // policy on tables that gate via is_enrolled_active(), even though the
-    // row itself still exists (progress preserved, per FR-PRG-6).
-    const { data: lessons, error } = await supabase
-      .from("lessons")
+    // Since migration 0015, a non-preview lesson's ROW (title) is publicly
+    // readable as part of the syllabus tree -- that's by design (App Flow
+    // PUB-02). What must still be blocked for a banned student is the
+    // lesson's CONTENT: is_enrolled_active() requires status = 'active',
+    // so content_blocks_select_enrolled genuinely denies it, even though
+    // the underlying enrollment row still exists (progress preserved, per
+    // FR-PRG-6).
+    const { data: blocks, error } = await supabase
+      .from("content_blocks")
       .select("id")
-      .eq("is_preview", false);
+      .eq("lesson_id", "55555555-5555-5555-5555-555555555572"); // non-preview fixture lesson
     expect(error).toBeNull();
-    expect(lessons ?? []).toEqual([]);
+    expect(blocks ?? []).toEqual([]);
   });
 });

@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
-import { LOCAL_SUPABASE_ANON_KEY, LOCAL_SUPABASE_SERVICE_ROLE_KEY, LOCAL_SUPABASE_URL } from "./tests/e2e/local-supabase";
+import {
+  LOCAL_SUPABASE_ANON_KEY,
+  LOCAL_SUPABASE_SERVICE_ROLE_KEY,
+  LOCAL_SUPABASE_URL,
+} from "./tests/e2e/local-supabase";
 
 // E2E runs against the LOCAL, seed.sql-fixtured Supabase stack (`supabase
 // start` + `supabase db reset`), never the deployed project — per

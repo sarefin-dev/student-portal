@@ -74,7 +74,10 @@ export default async function CourseBuilderPage({ params }: { params: Promise<{ 
                           <summary className="text-primary cursor-pointer text-xs font-medium">
                             + Add text block
                           </summary>
-                          <form action={addTextBlockAction.bind(null, course.id, lesson.id)} className="mt-2">
+                          <form
+                            action={addTextBlockAction.bind(null, course.id, lesson.id)}
+                            className="mt-2"
+                          >
                             <textarea
                               name="contentMarkdown"
                               rows={2}
@@ -99,7 +102,13 @@ export default async function CourseBuilderPage({ params }: { params: Promise<{ 
                             action={addVideoBlockAction.bind(null, course.id, lesson.id)}
                             className="mt-2"
                           >
-                            <input type="file" name="video" accept="video/*" required className="text-xs" />
+                            <input
+                              type="file"
+                              name="video"
+                              accept="video/*"
+                              required
+                              className="text-xs"
+                            />
                             <button
                               type="submit"
                               className="bg-primary text-primary-foreground mt-1 block rounded-sm px-2 py-1 text-xs"
@@ -115,7 +124,10 @@ export default async function CourseBuilderPage({ params }: { params: Promise<{ 
                       <summary className="text-primary cursor-pointer text-xs font-medium">
                         + Add lesson
                       </summary>
-                      <form action={addLessonAction.bind(null, course.id, submodule.id)} className="mt-2 space-y-1">
+                      <form
+                        action={addLessonAction.bind(null, course.id, submodule.id)}
+                        className="mt-2 space-y-1"
+                      >
                         <input
                           name="title"
                           required
@@ -141,14 +153,20 @@ export default async function CourseBuilderPage({ params }: { params: Promise<{ 
                 <summary className="text-primary cursor-pointer text-xs font-medium">
                   + Add submodule
                 </summary>
-                <form action={addSubmoduleAction.bind(null, course.id, module.id)} className="mt-2 space-y-1">
+                <form
+                  action={addSubmoduleAction.bind(null, course.id, module.id)}
+                  className="mt-2 space-y-1"
+                >
                   <input
                     name="title"
                     required
                     placeholder="Submodule title"
                     className="border-input w-full rounded-sm border bg-transparent px-2 py-1 text-xs"
                   />
-                  <button type="submit" className="bg-primary text-primary-foreground rounded-sm px-2 py-1 text-xs">
+                  <button
+                    type="submit"
+                    className="bg-primary text-primary-foreground rounded-sm px-2 py-1 text-xs"
+                  >
                     Add
                   </button>
                 </form>
@@ -158,7 +176,9 @@ export default async function CourseBuilderPage({ params }: { params: Promise<{ 
         ))}
 
         <details>
-          <summary className="text-primary cursor-pointer text-sm font-medium">+ Add module</summary>
+          <summary className="text-primary cursor-pointer text-sm font-medium">
+            + Add module
+          </summary>
           <form action={addModule} className="mt-2 flex gap-2">
             <input
               name="title"

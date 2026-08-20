@@ -40,7 +40,9 @@ export async function addSubmoduleAction(courseId: string, moduleId: string, for
 
   const supabase = await createClient();
   const position = await nextPosition(supabase, "submodules", "module_id", moduleId);
-  const { error } = await supabase.from("submodules").insert({ module_id: moduleId, title, position });
+  const { error } = await supabase
+    .from("submodules")
+    .insert({ module_id: moduleId, title, position });
   if (error) throw new Error(error.message);
 
   revalidatePath(`/instructor/courses/${courseId}`);

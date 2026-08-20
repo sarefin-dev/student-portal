@@ -86,7 +86,9 @@ export function VideoPlayer({
 
   if (error) {
     return (
-      <div className="bg-secondary text-muted-foreground rounded-sm p-8 text-center text-sm">{error}</div>
+      <div className="bg-secondary text-muted-foreground rounded-sm p-8 text-center text-sm">
+        {error}
+      </div>
     );
   }
 

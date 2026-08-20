@@ -18,7 +18,9 @@ function bunnyEnv() {
   const apiKey = process.env.BUNNY_STREAM_API_KEY;
   const cdnHostname = process.env.BUNNY_STREAM_CDN_HOSTNAME;
   if (!libraryId || !apiKey || !cdnHostname) {
-    throw new Error("Bunny Stream env vars are not configured (BUNNY_STREAM_LIBRARY_ID/API_KEY/CDN_HOSTNAME)");
+    throw new Error(
+      "Bunny Stream env vars are not configured (BUNNY_STREAM_LIBRARY_ID/API_KEY/CDN_HOSTNAME)",
+    );
   }
   return { libraryId, apiKey, cdnHostname };
 }
@@ -49,7 +51,9 @@ export async function uploadBunnyVideo(guid: string, file: Buffer): Promise<void
   }
 }
 
-export async function getBunnyVideoStatus(guid: string): Promise<{ status: number; encodeProgress: number }> {
+export async function getBunnyVideoStatus(
+  guid: string,
+): Promise<{ status: number; encodeProgress: number }> {
   const { libraryId, apiKey } = bunnyEnv();
   const res = await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos/${guid}`, {
     headers: { AccessKey: apiKey },
@@ -75,7 +79,11 @@ export function getThumbnailUrl(guid: string): string {
 // If/when the pull zone's Token Authentication key is added to the env
 // contract, this generates Bunny's signed-token playback URL:
 // https://docs.bunny.net/docs/stream-embed-token-authentication
-export function getSignedPlaybackUrl(guid: string, securityKey: string, expiresInSeconds = 3600): string {
+export function getSignedPlaybackUrl(
+  guid: string,
+  securityKey: string,
+  expiresInSeconds = 3600,
+): string {
   const { cdnHostname } = bunnyEnv();
   const expires = Math.floor(Date.now() / 1000) + expiresInSeconds;
   const path = `/${guid}/playlist.m3u8`;

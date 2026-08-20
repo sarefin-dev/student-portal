@@ -63,7 +63,9 @@ test.describe.serial("Phase 2: instructor builds -> admin enrolls -> student pro
     courseId = course!.id;
   });
 
-  test("instructor builds a module -> submodule -> preview lesson -> text block", async ({ page }) => {
+  test("instructor builds a module -> submodule -> preview lesson -> text block", async ({
+    page,
+  }) => {
     await loginViaUI(page, FIXTURES.instructor1, FIXTURE_PASSWORD);
     await page.goto(`/instructor/courses/${courseId}`);
 
@@ -71,7 +73,11 @@ test.describe.serial("Phase 2: instructor builds -> admin enrolls -> student pro
     // (only its <summary> child does) -- locate by content instead.
     await page.getByText("+ Add module").click();
     await page.getByRole("textbox", { name: "Module title" }).fill("Module 1");
-    await page.locator("details").filter({ hasText: "+ Add module" }).getByRole("button", { name: "Add" }).click();
+    await page
+      .locator("details")
+      .filter({ hasText: "+ Add module" })
+      .getByRole("button", { name: "Add" })
+      .click();
     await expect(page.getByRole("heading", { name: "Module 1" })).toBeVisible();
 
     await page.getByText("+ Add submodule").click();
@@ -86,11 +92,17 @@ test.describe.serial("Phase 2: instructor builds -> admin enrolls -> student pro
     await page.getByText("+ Add lesson").click();
     await page.getByRole("textbox", { name: "Lesson title" }).fill("Lesson 1");
     await page.getByRole("checkbox", { name: "Free preview" }).check();
-    await page.locator("details").filter({ hasText: "+ Add lesson" }).getByRole("button", { name: "Add" }).click();
+    await page
+      .locator("details")
+      .filter({ hasText: "+ Add lesson" })
+      .getByRole("button", { name: "Add" })
+      .click();
     await expect(page.getByText("Free preview")).toBeVisible();
 
     await page.getByText("+ Add text block").click();
-    await page.getByRole("textbox", { name: "Markdown content" }).fill("This is the lesson content.");
+    await page
+      .getByRole("textbox", { name: "Markdown content" })
+      .fill("This is the lesson content.");
     await page
       .locator("details")
       .filter({ hasText: "+ Add text block" })
@@ -103,7 +115,9 @@ test.describe.serial("Phase 2: instructor builds -> admin enrolls -> student pro
     await loginViaUI(page, FIXTURES.admin, FIXTURE_PASSWORD);
     await page.goto("/admin/enroll");
 
-    await page.getByLabel("Student").selectOption({ label: `Fixture Student Fresh (${FIXTURES.studentFresh})` });
+    await page
+      .getByLabel("Student")
+      .selectOption({ label: `Fixture Student Fresh (${FIXTURES.studentFresh})` });
     await page.getByLabel("Course").selectOption({ label: "E2E Phase 2 Course" });
     await page.getByRole("button", { name: "Enroll" }).click();
 
